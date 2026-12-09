@@ -1,0 +1,62 @@
+name: Publish iGram installation test
+
+on:
+  push:
+    branches: [publish-install-test-8699d01]
+    paths: [.github/workflows/publish-install-test.yml]
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: iGram-debug
+          path: apk
+          run-id: 48319033075
+          github-token: ${{ github.token }}
+
+      - name: Sign, verify and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(apk/*.apk)
+          test "${#files[@]}" -eq 1
+          printf '%s  %s\n' 'f8ca8a2fa7120f263666cd1c93f79c8637e4888ef96048e4d71aa1c110d6bf2f' "${files[0]}" | sha256sum --check
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          tools="$sdk/build-tools/36.0.0"
+          if [[ ! -x "$tools/apksigner" ]]; then
+            "$sdk/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
+          fi
+          key="$RUNNER_TEMP/igram-debug-install.keystore"
+          trap 'rm -f "$key"' EXIT
+          keytool -genkeypair -keystore "$key" -storepass android -keypass android \
+            -alias androiddebugkey -dname 'CN=Android Debug,O=Android,C=US' \
+            -keyalg RSA -keysize 2048 -validity 3650 -noprompt
+          "$tools/apksigner" sign --ks "$key" --ks-key-alias androiddebugkey \
+            --ks-pass pass:android --key-pass pass:android \
+            --v1-signing-enabled true --v2-signing-enabled true \
+            --v3-signing-enabled true --v4-signing-enabled false \
+            --out iGram-install-test.apk "${files[0]}"
+          "$tools/apksigner" verify --verbose --min-sdk-version 23 iGram-install-test.apk > signatures.txt
+          grep -Fx 'Verified using v1 scheme (JAR signing): true' signatures.txt
+          grep -Fx 'Verified using v2 scheme (APK Signature Scheme v2): true' signatures.txt
+          grep -Fx 'Verified using v3 scheme (APK Signature Scheme v3): true' signatures.txt
+          "$tools/zipalign" -c -P 16 4 iGram-install-test.apk
+          sha256sum iGram-install-test.apk > iGram-install-test.apk.sha256
+          cat > notes.md <<'END_NOTES'
+          iGram debug APK for installation testing on MagicOS 10. The baseline application is signed with APK schemes v1, v2 and v3 using a separate test key.
+
+          Package: `ply.igram.co`. An existing iGram signed with a different key cannot be updated in place. Cherrygram uses a different package.
+
+          [Source APK build](https://github.com/playabikvai/iGram/actions/runs/48319033075)
+          END_NOTES
+          gh release create igram-install-test-8699d01 iGram-install-test.apk iGram-install-test.apk.sha256 \
+            --repo playabikvai/iGram --target 8699d01435b3ec7073fe51216950734d0b5cc640 \
+            --prerelease --title 'iGram MagicOS Installation Test' --notes-file notes.md
