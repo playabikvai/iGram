@@ -62,6 +62,12 @@ android {
     }
 
     signingConfigs {
+        debug {
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
+        }
+
         release {
             storeFile file('../Your_Key.jks')
             storePassword 'Your_Password'
