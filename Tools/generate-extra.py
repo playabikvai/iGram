@@ -31,12 +31,17 @@ def render_template(template, local_test):
         values = {name: os.environ.get(name, "") for name in scalar_names}
         if not values["TG_APP_ID"] or not values["TG_APP_HASH"]:
             raise ValueError("Set TG_APP_ID and TG_APP_HASH.")
-        try:
-            arrays = json.loads(os.environ["EXTRA_KT_ARRAYS"])
-        except (KeyError, json.JSONDecodeError):
-            raise ValueError("Set EXTRA_KT_ARRAYS to a JSON object.") from None
-        if not isinstance(arrays, dict):
-            raise ValueError("EXTRA_KT_ARRAYS must be a JSON object.")
+        raw_arrays = os.environ.get("EXTRA_KT_ARRAYS", "")
+        if raw_arrays:
+            try:
+                arrays = json.loads(raw_arrays)
+            except json.JSONDecodeError:
+                raise ValueError("EXTRA_KT_ARRAYS must be a JSON object.") from None
+            if not isinstance(arrays, dict):
+                raise ValueError("EXTRA_KT_ARRAYS must be a JSON object.")
+        else:
+            # The reproducible upstream branch ships these optional arrays empty.
+            arrays = dict.fromkeys(array_names, [""])
 
     app_id = values["TG_APP_ID"]
     if not re.fullmatch(r"[1-9][0-9]{0,9}", app_id) or int(app_id) > 2147483647:
