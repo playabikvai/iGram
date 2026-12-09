@@ -1,0 +1,43 @@
+name: Publish iGram debug preview
+
+on:
+  push:
+    branches: [publish-debug-8699d01]
+    paths: [.github/workflows/publish-debug-preview.yml]
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: iGram-debug
+          path: apk
+          run-id: 48319033075
+          github-token: ${{ github.token }}
+
+      - name: Verify and publish the existing APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(apk/*.apk)
+          test "${#files[@]}" -eq 1
+          mv "${files[0]}" iGram-debug.apk
+          printf '%s  iGram-debug.apk\n' 'f8ca8a2fa7120f263666cd1c93f79c8637e4888ef96048e4d71aa1c110d6bf2f' > iGram-debug.apk.sha256
+          sha256sum --check iGram-debug.apk.sha256
+          cat > notes.md <<'END_NOTES'
+          Debug APK for iGram (`ply.igram.co`), built from commit `8699d01435b3ec7073fe51216950734d0b5cc640` on the reproducible Cherrygram base.
+
+          This build is signed with the Android debug key. It is the baseline build before the Liquid Glass UI rollout.
+
+          [GitHub Actions build](https://github.com/playabikvai/iGram/actions/runs/48319033075)
+          END_NOTES
+          gh release create igram-debug-8699d01 iGram-debug.apk iGram-debug.apk.sha256 \
+            --repo playabikvai/iGram --target 8699d01435b3ec7073fe51216950734d0b5cc640 \
+            --prerelease --title 'iGram Debug Preview' --notes-file notes.md
