@@ -1,6 +1,8 @@
 name: Build iGram debug APK
 
 on:
+  push:
+    branches: [igram-reproducible]
   workflow_dispatch:
 
 permissions:
