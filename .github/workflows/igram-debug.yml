@@ -17,14 +17,6 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Install Android build tools
-        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
-
       - name: Generate build configuration
         env:
           EXTRA_KT: ${{ secrets.EXTRA_KT }}
@@ -56,6 +48,16 @@ jobs:
           for module in ("TMessagesProj", "TMessagesProj_App"):
               Path(module, "google-services.json").write_text(raw_config, encoding="utf-8")
           PY
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android build tools
+        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
 
       - name: Assemble debug APK
         run: bash gradlew :TMessagesProj_App:assembleAfatDebug
