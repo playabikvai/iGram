@@ -69,6 +69,11 @@ static def getCurrentDate() {
 }
 
 dependencies {
+    implementation('com.github.styropyr0:Prismal:v1.0.9') {
+        exclude group: 'androidx.compose', module: 'compose-bom'
+        exclude group: 'androidx.compose.ui', module: 'ui'
+        exclude group: 'androidx.compose.runtime', module: 'runtime'
+    }
     implementation 'androidx.core:core-ktx:1.18.0'
     implementation 'androidx.palette:palette-ktx:1.0.0'
     implementation 'androidx.exifinterface:exifinterface:1.4.2' // Should be the same version as used for CameraX
@@ -193,7 +198,7 @@ android {
     }
 
     defaultConfig {
-        minSdkVersion 24
+        minSdkVersion 25
         targetSdkVersion 36
 
         vectorDrawables.generatedDensities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi']
@@ -203,7 +208,7 @@ android {
         externalNativeBuild {
             cmake {
                 version '3.22.1'
-                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-23' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
+                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-25' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
                 targets 'tmessages.49'
             }
         }

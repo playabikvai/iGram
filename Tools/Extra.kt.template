@@ -30,28 +30,28 @@ object Extra {
     // https://core.telegram.org/api/obtaining_api_id
 
     fun getAppID() : Int {
-        return 12345678
+        return @TG_APP_ID@
     }
 
     fun getAppHash() : String {
-        return "abcdefg"
+        return @TG_APP_HASH@
     }
 
     // https://developers.google.com/identity/sms-retriever/verify#computing_your_apps_hash_string
-    const val SMS_HASH = ""
+    const val SMS_HASH = @SMS_HASH@
 
     /** Donates links start */
-    val FILE_NAME_HASH = arrayOf("")
-    val GITLAB_RAW_URL_HASH = arrayOf("")
+    val FILE_NAME_HASH = @FILE_NAME_HASH@
+    val GITLAB_RAW_URL_HASH = @GITLAB_RAW_URL_HASH@
 
-    val FILE_NAME_MARKETPLACE_HASH = arrayOf("")
-    val GITLAB_RAW_URL_MARKETPLACE_HASH = arrayOf("")
+    val FILE_NAME_MARKETPLACE_HASH = @FILE_NAME_MARKETPLACE_HASH@
+    val GITLAB_RAW_URL_MARKETPLACE_HASH = @GITLAB_RAW_URL_MARKETPLACE_HASH@
 
-    val FILE_NAME_BLOCKED_HASH = arrayOf("")
-    val GITLAB_RAW_URL_BLOCKED_HASH = arrayOf("")
+    val FILE_NAME_BLOCKED_HASH = @FILE_NAME_BLOCKED_HASH@
+    val GITLAB_RAW_URL_BLOCKED_HASH = @GITLAB_RAW_URL_BLOCKED_HASH@
 
-    val FILE_NAME_BADGE_COLORS_HASH = arrayOf("")
-    val GITLAB_RAW_URL_BADGE_COLORS_HASH = arrayOf("")
+    val FILE_NAME_BADGE_COLORS_HASH = @FILE_NAME_BADGE_COLORS_HASH@
+    val GITLAB_RAW_URL_BADGE_COLORS_HASH = @GITLAB_RAW_URL_BADGE_COLORS_HASH@
 
     val FILE_NAME_TON_RATE_HASH = arrayOf("dG9u", "X3Vz", "ZHRf", "cmF0", "ZS5q", "c29u")
     val TON_RATE_URL_HASH = arrayOf(
