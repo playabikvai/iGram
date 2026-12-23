@@ -667,4 +667,44 @@
     <string name="CG_AccRestricted_Hint">Another Telegram app will open. Your ID will be copied automatically.</string>
     <!--Account restricted-->
 
+    <!--iGram Ghost Mode-->
+    <string name="IG_GhostMode">Ghost Mode</string>
+    <string name="IG_GhostMode_Desc">Read, type and watch stories without anyone knowing. Applies to the current account.</string>
+    <string name="IG_GhostReads">Hide read receipts</string>
+    <string name="IG_GhostReads_Desc">Messages, reactions, mentions and voice messages stay unread for the sender</string>
+    <string name="IG_GhostTyping">Hide typing</string>
+    <string name="IG_GhostTyping_Desc">Don\'t send "typing…" or upload status</string>
+    <string name="IG_GhostOffline">Stay offline</string>
+    <string name="IG_GhostOffline_Desc">Never appear online while using the app</string>
+    <string name="IG_GhostStories">Hide story views</string>
+    <string name="IG_GhostStories_Desc">Watch stories without appearing in the viewers list</string>
+    <string name="IG_GhostReadOnReply">Read when I reply</string>
+    <string name="IG_GhostReadOnReply_Desc">Mark a chat as read for the sender when you send a message in it</string>
+    <string name="IG_GhostInfo">Your "last seen" time follows your Telegram privacy settings and may still change when you send messages. Unread chats may show as unread again after a resync.</string>
+    <string name="IG_GhostOn">Ghost Mode is on</string>
+    <string name="IG_GhostOff">Ghost Mode is off</string>
+    <string name="IG_GhostOnlineDelay">Delayed online</string>
+    <string name="IG_Off">Off</string>
+    <string name="IG_Trash">Deleted messages</string>
+    <string name="IG_TrashKeep">Keep deleted messages</string>
+    <string name="IG_TrashKeep_Desc">Messages deleted in chats you have opened are kept on this device</string>
+    <string name="IG_TrashOpen">Trash</string>
+    <string name="IG_TrashMine">Include my deletions</string>
+    <string name="IG_TrashMine_Desc">Also keep messages you delete yourself</string>
+    <string name="IG_TrashGroups">Include groups and channels</string>
+    <string name="IG_TrashGroups_Desc">Keep messages deleted in groups and channels too</string>
+    <string name="IG_TrashDays">Keep for</string>
+    <string name="IG_TrashInfo">Only messages already loaded on this device can be kept. Deleted messages can\'t be restored for others: Telegram\'s servers no longer have them. Nothing is sent to the server.</string>
+    <string name="IG_TrashEmpty">Trash is empty</string>
+    <string name="IG_TrashEmptyAll">Empty trash</string>
+    <string name="IG_TrashEmptyConfirm">Permanently delete all kept messages of this account?</string>
+    <string name="IG_TrashByThem">deleted by them</string>
+    <string name="IG_TrashByMe">deleted by you</string>
+    <string name="IG_TrashCopy">Copy text</string>
+    <string name="IG_TrashSave">Save to Saved Messages</string>
+    <string name="IG_TrashDelete">Delete permanently</string>
+    <string name="IG_TrashSaved">Saved to Saved Messages</string>
+    <string name="IG_TrashRestoreNote">This message was deleted on Telegram\'s servers and can\'t be restored there; only the copy on this device remains.</string>
+    <string name="IG_TrashMedia">Media</string>
+    <!--iGram Ghost Mode-->
 </resources>

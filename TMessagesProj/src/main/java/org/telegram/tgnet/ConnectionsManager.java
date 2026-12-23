@@ -419,6 +419,34 @@ public class ConnectionsManager extends BaseController {
     }
 
     private void sendRequestInternal(TLObject object, RequestDelegate onComplete, RequestDelegateTimestamp onCompleteTimestamp, QuickAckDelegate onQuickAck, WriteToSocketDelegate onWriteToSocket, int flags, int datacenterId, int connectionType, boolean immediate, int requestToken) {
+        // iGram Ghost Mode: read receipts, typing, online status and story views stay on the device
+        try {
+            if (ply.igram.ghost.IGramGhost.filter(currentAccount, object)) {
+                if (BuildVars.LOGS_ENABLED) {
+                    FileLog.d("iGram ghost: kept " + object.getClass().getSimpleName() + " from the server");
+                }
+                // answer like a refused request, so callers that wait for a reply (typing state, read queues) reset
+                if (onComplete != null || onCompleteTimestamp != null) {
+                    final TLRPC.TL_error ghostError = new TLRPC.TL_error();
+                    ghostError.code = 400;
+                    ghostError.text = "IGRAM_GHOST_MODE";
+                    Utilities.stageQueue.postRunnable(() -> {
+                        try {
+                            if (onComplete != null) {
+                                onComplete.run(null, ghostError);
+                            } else {
+                                onCompleteTimestamp.run(null, ghostError, 0);
+                            }
+                        } catch (Throwable e) {
+                            FileLog.e(e);
+                        }
+                    });
+                }
+                return;
+            }
+        } catch (Throwable e) {
+            FileLog.e(e);
+        }
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d("send request " + object + " with token = " + requestToken);
         }

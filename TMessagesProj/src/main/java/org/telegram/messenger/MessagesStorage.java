@@ -15588,6 +15588,9 @@ public class MessagesStorage extends BaseController {
             final boolean scheduled = mode == ChatActivity.MODE_SCHEDULED;
             final boolean quickReplies = mode == ChatActivity.MODE_QUICK_REPLIES;
             final boolean welcomeMessages = mode == ChatActivity.MODE_WELCOME_MESSAGES;
+            if (mode == 0) {
+                ply.igram.trash.IGramTrash.capture(this, currentAccount, dialogId, messages); // iGram Trash: keep a local copy first
+            }
             if (welcomeMessages) {
                 String ids = TextUtils.join(",", messages);
                 database.executeFast(String.format(Locale.US, "DELETE FROM welcome_messages WHERE mid IN(%s) AND dialog_id = %d", ids, dialogId)).stepThis().dispose();

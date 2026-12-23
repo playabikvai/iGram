@@ -62,6 +62,20 @@ public class PrivacyPreferencesEntry extends BaseCGPreferencesEntry {
 
     private final int hideArchivedStoriesRow = 1390;
 
+    // iGram Ghost Mode
+    private final int ghostModeRow = 1700;
+    private final int ghostReadsRow = 1701;
+    private final int ghostTypingRow = 1702;
+    private final int ghostOfflineRow = 1703;
+    private final int ghostStoriesRow = 1704;
+    private final int ghostReadOnReplyRow = 1705;
+    private final int ghostOnlineDelayRow = 1706;
+    private final int trashEnabledRow = 1710;
+    private final int trashOpenRow = 1711;
+    private final int trashMineRow = 1712;
+    private final int trashGroupsRow = 1713;
+    private final int trashDaysRow = 1714;
+
     private boolean expandedBiometricSection = false;
 
     private static final Set<String> BIOMETRIC_SECTION_SLUGS = Set.of(
@@ -81,6 +95,42 @@ public class PrivacyPreferencesEntry extends BaseCGPreferencesEntry {
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        // iGram Ghost Mode (per account)
+        final int acc = currentAccount;
+        items.add(UItem.asHeader(getString(R.string.IG_GhostMode)));
+        items.add(SettingsHelper.asSwitchCG(ghostModeRow, getString(R.string.IG_GhostMode), getString(R.string.IG_GhostMode_Desc))
+                .setChecked(ply.igram.ghost.IGramGhost.isEnabled(acc))
+                .slug("ghostMode")
+        );
+        if (ply.igram.ghost.IGramGhost.isEnabled(acc)) {
+            items.add(SettingsHelper.asSwitchCG(ghostReadsRow, getString(R.string.IG_GhostReads), getString(R.string.IG_GhostReads_Desc))
+                    .setChecked(ply.igram.ghost.IGramGhost.get(acc, ply.igram.ghost.IGramGhost.READS)));
+            items.add(SettingsHelper.asSwitchCG(ghostTypingRow, getString(R.string.IG_GhostTyping), getString(R.string.IG_GhostTyping_Desc))
+                    .setChecked(ply.igram.ghost.IGramGhost.get(acc, ply.igram.ghost.IGramGhost.TYPING)));
+            items.add(SettingsHelper.asSwitchCG(ghostOfflineRow, getString(R.string.IG_GhostOffline), getString(R.string.IG_GhostOffline_Desc))
+                    .setChecked(ply.igram.ghost.IGramGhost.get(acc, ply.igram.ghost.IGramGhost.OFFLINE)));
+            items.add(SettingsHelper.asSwitchCG(ghostStoriesRow, getString(R.string.IG_GhostStories), getString(R.string.IG_GhostStories_Desc))
+                    .setChecked(ply.igram.ghost.IGramGhost.get(acc, ply.igram.ghost.IGramGhost.STORIES)));
+            items.add(SettingsHelper.asSwitchCG(ghostReadOnReplyRow, getString(R.string.IG_GhostReadOnReply), getString(R.string.IG_GhostReadOnReply_Desc))
+                    .setChecked(ply.igram.ghost.IGramGhost.get(acc, ply.igram.ghost.IGramGhost.READ_ON_REPLY)));
+        }
+        items.add(UItem.asButton(ghostOnlineDelayRow, R.drawable.msg_recent, getString(R.string.IG_GhostOnlineDelay), igramDelayText(ply.igram.ghost.IGramGhost.getOnlineDelay(acc))));
+        items.add(UItem.asShadow(getString(R.string.IG_GhostInfo)));
+
+        // iGram Trash (deleted messages, per account)
+        items.add(UItem.asHeader(getString(R.string.IG_Trash)));
+        items.add(SettingsHelper.asSwitchCG(trashEnabledRow, getString(R.string.IG_TrashKeep), getString(R.string.IG_TrashKeep_Desc))
+                .setChecked(ply.igram.trash.IGramTrash.get(acc, ply.igram.trash.IGramTrash.ENABLED)));
+        items.add(UItem.asButton(trashOpenRow, R.drawable.msg_delete, getString(R.string.IG_TrashOpen)));
+        if (ply.igram.trash.IGramTrash.get(acc, ply.igram.trash.IGramTrash.ENABLED)) {
+            items.add(SettingsHelper.asSwitchCG(trashMineRow, getString(R.string.IG_TrashMine), getString(R.string.IG_TrashMine_Desc))
+                    .setChecked(ply.igram.trash.IGramTrash.get(acc, ply.igram.trash.IGramTrash.MINE)));
+            items.add(SettingsHelper.asSwitchCG(trashGroupsRow, getString(R.string.IG_TrashGroups), getString(R.string.IG_TrashGroups_Desc))
+                    .setChecked(ply.igram.trash.IGramTrash.get(acc, ply.igram.trash.IGramTrash.GROUPS)));
+            items.add(UItem.asButton(trashDaysRow, R.drawable.msg_autodelete, getString(R.string.IG_TrashDays), igramDaysText(ply.igram.trash.IGramTrash.getDays(acc))));
+        }
+        items.add(UItem.asShadow(getString(R.string.IG_TrashInfo)));
+
         items.add(UItem.asHeader(getString(R.string.FilterChats)));
         if ((CherrygramCoreConfig.isStandalonePremiumBuild() || CherrygramCoreConfig.isDevBuild()) && (getUserConfig().clientUserId == 6578415824L || getUserConfig().clientUserId == Constants.Cherrygram_Owner)) {
             items.add(SettingsHelper.asSwitchCG(hideArchivedStoriesRow, "Скрыть архивированные истории", "Скрывает раздел архивированных историй в профиле")
@@ -178,6 +228,63 @@ public class PrivacyPreferencesEntry extends BaseCGPreferencesEntry {
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
+        if (item.id == ghostOnlineDelayRow) {
+            final int[] options = ply.igram.ghost.IGramGhost.ONLINE_DELAY_OPTIONS;
+            final CharSequence[] labels = new CharSequence[options.length];
+            for (int i = 0; i < options.length; i++) labels[i] = igramDelayText(options[i]);
+            new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity(), getResourceProvider())
+                    .setTitle(getString(R.string.IG_GhostOnlineDelay))
+                    .setItems(labels, (d, which) -> {
+                        ply.igram.ghost.IGramGhost.setOnlineDelay(currentAccount, options[which]);
+                        SettingsHelper.updateButtonValue(view, igramDelayText(options[which]).toString());
+                    })
+                    .show();
+            return;
+        }
+        if (item.id == trashOpenRow) {
+            presentFragment(new ply.igram.trash.IGramTrashActivity());
+            return;
+        }
+        if (item.id == trashDaysRow) {
+            final int[] options = ply.igram.trash.IGramTrash.DAYS_OPTIONS;
+            final CharSequence[] labels = new CharSequence[options.length];
+            for (int i = 0; i < options.length; i++) labels[i] = igramDaysText(options[i]);
+            new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity(), getResourceProvider())
+                    .setTitle(getString(R.string.IG_TrashDays))
+                    .setItems(labels, (d, which) -> {
+                        ply.igram.trash.IGramTrash.setDays(currentAccount, options[which]);
+                        SettingsHelper.updateButtonValue(view, igramDaysText(options[which]).toString());
+                    })
+                    .show();
+            return;
+        }
+        if (item.id >= trashEnabledRow && item.id <= trashGroupsRow) {
+            final String option = item.id == trashEnabledRow ? ply.igram.trash.IGramTrash.ENABLED
+                    : item.id == trashMineRow ? ply.igram.trash.IGramTrash.MINE : ply.igram.trash.IGramTrash.GROUPS;
+            final boolean value = !ply.igram.trash.IGramTrash.get(currentAccount, option);
+            ply.igram.trash.IGramTrash.set(currentAccount, option, value);
+            SettingsHelper.updateCheckState(view, value);
+            if (item.id == trashEnabledRow) {
+                updateRows(true);
+            }
+            return;
+        }
+        if (item.id >= ghostModeRow && item.id <= ghostReadOnReplyRow) {
+            final String option;
+            if (item.id == ghostModeRow) option = ply.igram.ghost.IGramGhost.ENABLED;
+            else if (item.id == ghostReadsRow) option = ply.igram.ghost.IGramGhost.READS;
+            else if (item.id == ghostTypingRow) option = ply.igram.ghost.IGramGhost.TYPING;
+            else if (item.id == ghostOfflineRow) option = ply.igram.ghost.IGramGhost.OFFLINE;
+            else if (item.id == ghostStoriesRow) option = ply.igram.ghost.IGramGhost.STORIES;
+            else option = ply.igram.ghost.IGramGhost.READ_ON_REPLY;
+            final boolean value = !ply.igram.ghost.IGramGhost.get(currentAccount, option);
+            ply.igram.ghost.IGramGhost.set(currentAccount, option, value);
+            SettingsHelper.updateCheckState(view, value);
+            if (item.id == ghostModeRow) {
+                updateRows(true);
+            }
+            return;
+        }
         if (item.id == hideArchiveFromChatsListRow) {
             CherrygramPrivacyConfig.INSTANCE.setHideArchiveFromChatsList(!CherrygramPrivacyConfig.INSTANCE.getHideArchiveFromChatsList());
             SettingsHelper.updateCheckState(view, CherrygramPrivacyConfig.INSTANCE.getHideArchiveFromChatsList());
@@ -252,6 +359,14 @@ public class PrivacyPreferencesEntry extends BaseCGPreferencesEntry {
             updateRows(true);
         }
         super.scrollToRow(slug, unknown);
+    }
+
+    private static CharSequence igramDelayText(int seconds) {
+        return seconds == 0 ? getString(R.string.IG_Off) : org.telegram.messenger.LocaleController.formatPluralString("Seconds", seconds);
+    }
+
+    private static CharSequence igramDaysText(int days) {
+        return org.telegram.messenger.LocaleController.formatPluralString("Days", days);
     }
 
     private String getBiometricCountText() {

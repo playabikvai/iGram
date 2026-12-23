@@ -3455,6 +3455,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 openWriteContacts();
             });
         }
+        if (initialDialogsType == DIALOGS_TYPE_DEFAULT && !onlySelect && folderId == 0 && communityId == 0) {
+            // iGram: ghost glyph in the header while Ghost Mode is on (tap turns it off)
+            igramGhostItem = menu.addItem(IGRAM_GHOST_ITEM_ID, R.drawable.igram_ghost_24);
+            igramGhostItem.setContentDescription(getString(R.string.IG_GhostMode));
+            igramGhostItem.setOnClickListener(v -> igramToggleGhost());
+            igramUpdateGhostItem();
+        }
         if (initialDialogsType == DIALOGS_TYPE_DEFAULT) {
             optionsItem = menu.addItem(4, R.drawable.ic_ab_other);
             optionsItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
@@ -7225,6 +7232,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onResume() {
         super.onResume();
+        igramUpdateGhostItem();
         listViewTick();
         if (dialogStoriesCell != null) {
             dialogStoriesCell.onResume();
@@ -9084,6 +9092,27 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private static final int IGRAM_COMPOSE_ITEM_ID = 0x1695;
+    private static final int IGRAM_GHOST_ITEM_ID = 0x1696;
+    private ActionBarMenuItem igramGhostItem;
+
+    private void igramUpdateGhostItem() {
+        if (igramGhostItem != null) {
+            igramGhostItem.setVisibility(ply.igram.ghost.IGramGhost.isEnabled(currentAccount) ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private void igramToggleGhost() {
+        final boolean on = ply.igram.ghost.IGramGhost.toggle(currentAccount);
+        igramUpdateGhostItem();
+        ply.igram.design.IGramHaptics.selection(fragmentView);
+        try {
+            final android.graphics.drawable.Drawable icon = getContext().getResources().getDrawable(R.drawable.igram_ghost_24).mutate();
+            icon.setColorFilter(new android.graphics.PorterDuffColorFilter(0xffffffff, android.graphics.PorterDuff.Mode.SRC_IN));
+            BulletinFactory.of(this).createSimpleBulletin(icon, getString(on ? R.string.IG_GhostOn : R.string.IG_GhostOff), true).show();
+        } catch (Throwable e) {
+            FileLog.e(e);
+        }
+    }
     private ActionBarMenuItem igramComposeItem;
 
     private void updateFloatingButtonVisibility(boolean animated) {
@@ -14024,6 +14053,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         if (isArchive()) {
             io.add(R.drawable.msg_customize, getString(R.string.ArchiveSettings), () -> presentFragment(new ArchiveSettingsActivity()));
             io.add(R.drawable.msg_help, getString(R.string.HowDoesItWork), this::showArchiveHelp);
+            io.add(R.drawable.msg_delete, getString(R.string.IG_TrashOpen), () -> presentFragment(new ply.igram.trash.IGramTrashActivity())); // iGram Trash
 
             final boolean hasUnread = getMessagesStorage().getArchiveUnreadCount() != 0 && CherrygramPrivacyConfig.INSTANCE.getHideArchiveFromChatsList();
             if (hasUnread) {
@@ -14038,6 +14068,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             return;
         }
 
+        // iGram: Ghost Mode quick toggle
+        io.addChecked(ply.igram.ghost.IGramGhost.isEnabled(currentAccount), R.drawable.igram_ghost_24, getString(R.string.IG_GhostMode), this::igramToggleGhost);
         final boolean isCurrentThemeDark;
         if (resourceProvider != null) {
             isCurrentThemeDark = resourceProvider.isDark();

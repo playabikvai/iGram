@@ -3856,8 +3856,8 @@ public class Theme {
         themeInfo.name = "AMOLED";
         themeInfo.assetName = "amoled.attheme";
         themeInfo.previewBackgroundColor = 0xff000000;
-        themeInfo.previewInColor = 0xff000000;
-        themeInfo.previewOutColor = 0xff75A2E6;
+        themeInfo.previewInColor = 0xff1c1c1d; // iGram: iOS dark bubbles in the theme card
+        themeInfo.previewOutColor = 0xff0088ff;
         themeInfo.sortIndex = 5;
         themeInfo.setAccentColorOptions(
                 new int[]    {                    0xFF6ABE3F,                    0xFF8D78E3,                    0xFFDE5E7E,                    0xFF5977E8,                    0xFFDBC11A,                    0xff3e88f7,                    0xff4ab5d3,                    0xff4ab841,                    0xffd95576,                    0xffe27d2b,                    0xff936cda,                    0xffd04336,                    0xffe8ae1c,                    0xff7988a3 },

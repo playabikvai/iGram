@@ -4456,6 +4456,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
     }
 
     public void sendMessage(SendMessageParams sendMessageParams) {
+        if (sendMessageParams != null && sendMessageParams.peer != 0) {
+            ply.igram.ghost.IGramGhost.onOutgoingMessage(currentAccount, sendMessageParams.peer); // iGram Ghost Mode: read on reply
+        }
         final SendMessageChatArguments sendMessageChatArguments = sendMessageParams.sendMessageChatArguments != null ?
                 sendMessageParams.sendMessageChatArguments : SendMessageChatArguments.EMPTY;
         String message = sendMessageParams.message;
