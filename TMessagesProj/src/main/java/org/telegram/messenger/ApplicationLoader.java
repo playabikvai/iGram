@@ -321,6 +321,12 @@ public class ApplicationLoader extends Application {
             return;
         }
 
+        // iGram: SF-like Inter as the default font, before any view or paint exists
+        try {
+            ply.igram.design.IGramFonts.installAsDefault();
+        } catch (Throwable ignore) {
+        }
+
         // AndroidUtilities must be initialized before FileLog
         final String helloWorld = AndroidUtilities.getHelloWorld();
 

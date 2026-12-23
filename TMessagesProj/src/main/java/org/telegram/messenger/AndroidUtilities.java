@@ -271,7 +271,7 @@ public class AndroidUtilities {
 
     public static Typeface bold() {
         if (mediumTypeface == null) {
-            if (SharedConfig.useSystemBoldFont && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            if (SharedConfig.useSystemBoldFont && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && !ply.igram.design.IGramFonts.isEnabled()) {
                 mediumTypeface = Typeface.create(null, 500, false);
             } else {
                 mediumTypeface = getTypeface(TYPEFACE_ROBOTO_MEDIUM);
@@ -2533,6 +2533,13 @@ public class AndroidUtilities {
             if (!typefaceCache.containsKey(assetPath)) {
                 try {
                     Typeface t;
+                    // iGram: Inter (SF-like, OFL) in place of Roboto
+                    final String igramFont = ply.igram.design.IGramFonts.mapAsset(assetPath);
+                    if (igramFont != null) {
+                        t = ply.igram.design.IGramFonts.load(igramFont);
+                        typefaceCache.put(assetPath, t);
+                        return t;
+                    }
                     switch (assetPath) {
                         case TYPEFACE_ROBOTO_MEDIUM:
                             if (FontHelper.isMediumWeightSupported()) {
