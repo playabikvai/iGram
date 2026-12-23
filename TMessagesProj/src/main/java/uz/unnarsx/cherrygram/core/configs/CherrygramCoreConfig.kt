@@ -158,6 +158,12 @@ object CherrygramCoreConfig: CoroutineScope by CoroutineScope(
             sharedPreferences.edit().remove("AP_NewProfileDesign").apply()
         }
 
+        // iGram: Telegram's centered profile header (iOS layout) by default, once
+        if (!sharedPreferences.getBoolean("igram_ios_profile_v1", false)) {
+            sharedPreferences.edit().putBoolean("igram_ios_profile_v1", true).apply()
+            CherrygramAppearanceConfig.profileDesign = CherrygramAppearanceConfig.PROFILE_DESIGN_TELEGRAM
+        }
+
         if (CherrygramAppearanceConfig.showIDDC_old >= CherrygramAppearanceConfig.ID_DC) {
             CherrygramAppearanceConfig.showIDDC_old = CherrygramAppearanceConfig.ID_DC_NONE
             CherrygramAppearanceConfig.showIDDC = true

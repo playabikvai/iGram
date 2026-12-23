@@ -108,7 +108,7 @@ object CherrygramAppearanceConfig {
     const val PROFILE_DESIGN_DISABLED = 0
     const val PROFILE_DESIGN_CHERRYGRAM = 1
     const val PROFILE_DESIGN_TELEGRAM = 2
-    var profileDesign by sharedPreferences.int("AP_ProfileDesign", PROFILE_DESIGN_CHERRYGRAM)
+    var profileDesign by sharedPreferences.int("AP_ProfileDesign", PROFILE_DESIGN_TELEGRAM)
     var roundProfileActions by sharedPreferences.boolean("AP_RoundProfileActions", profileDesign == PROFILE_DESIGN_CHERRYGRAM)
     /** Messages and profiles finish */
 
