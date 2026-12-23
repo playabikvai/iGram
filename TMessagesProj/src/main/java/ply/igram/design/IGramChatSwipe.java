@@ -255,7 +255,9 @@ public final class IGramChatSwipe implements RecyclerView.OnItemTouchListener {
             candidate = null;
             downX = e.getX();
             downY = e.getY();
-            if (cell != null && !isValid()) {
+            if (cell != null && (!isValid() || !open)) {
+                // a row still sliding back (or left over from an interrupted gesture) finishes at once,
+                // so a quick tap right after a swipe is never lost
                 resetNow();
             }
             final View child = rv.findChildViewUnder(downX, downY);
@@ -353,6 +355,7 @@ public final class IGramChatSwipe implements RecyclerView.OnItemTouchListener {
             }
             case MotionEvent.ACTION_UP: {
                 if (tracking) {
+                    tracking = false;
                     float vx = 0;
                     if (velocityTracker != null) {
                         velocityTracker.computeCurrentVelocity(1000);
@@ -372,9 +375,8 @@ public final class IGramChatSwipe implements RecyclerView.OnItemTouchListener {
             }
             case MotionEvent.ACTION_CANCEL: {
                 if (tracking) {
+                    tracking = false;
                     settle(0, false);
-                } else if (cell != null && open) {
-                    // keep it open
                 }
                 finishGesture();
                 return;
