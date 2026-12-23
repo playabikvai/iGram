@@ -316,7 +316,11 @@ public class UpdateHelper extends BaseRemoteHelper {
 
     public void checkNewVersionAvailable(Delegate delegate, boolean updateAlways) {
         this.updateAlways = updateAlways;
-        load(delegate);
+        // iGram: never offer Cherrygram's own APK updates over iGram.
+        // New iGram builds are published on github.com/playabikvai/iGram/releases.
+        if (delegate != null) {
+            delegate.onTLResponse(null, null);
+        }
     }
 
     private static final class InstanceHolder {

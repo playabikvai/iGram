@@ -75,6 +75,8 @@ object CherrygramExtras : CoroutineScope by CoroutineScope(
 
     private val channelUsername = Constants.CG_CHANNEL_USERNAME
     fun checkChannelFollow(activity: Activity, currentAccount: Int) = AndroidUtilities.runOnUIThread {
+        // iGram: no "follow the Cherrygram channel" prompt (it offers Cherrygram APKs).
+        if (true) return@runOnUIThread
 
         if (MessagesController.getMainSettings(currentAccount).getBoolean("update_channel_follow_skip", false)) return@runOnUIThread
 
@@ -161,6 +163,7 @@ object CherrygramExtras : CoroutineScope by CoroutineScope(
     }
 
     fun shouldCheckFollow(fragment: BaseFragment): Boolean {
+        if (true) return false // iGram: channel suggestion disabled
         val lastShownEpoch = fragment.messagesController.mainSettings.getLong("last_follow_suggestion", 0)
         val today = LocalDate.now()
 

@@ -17,7 +17,7 @@ import uz.unnarsx.cherrygram.core.configs.CherrygramCoreConfig
 object Constants {
 
     @JvmField
-    var CG_AUTHOR = "Updates: @CherrygramAPKs"
+    var CG_AUTHOR = "Updates: github.com/playabikvai/iGram/releases\nBased on Cherrygram and Telegram for Android"
 
     /** CG Links start */
     @JvmField
@@ -47,7 +47,7 @@ object Constants {
     var CG_OFFTOPIC_CHAT_USERNAME = "CherrygramOfftopic"
 
     @JvmField
-    var UPDATE_APP_URL = if (CherrygramCoreConfig.isPlayStoreBuild()) "https://play.google.com/store/apps/details?id=uz.unnarsx.cherrygram" else CG_CHANNEL_URL
+    var UPDATE_APP_URL = if (CherrygramCoreConfig.isPlayStoreBuild()) "https://github.com/playabikvai/iGram/releases" else "https://github.com/playabikvai/iGram/releases"
 
     @JvmField
     var CG_WEB_SITE_URL = "https://arslan4k1390.github.io/cherrygram/"
@@ -59,7 +59,7 @@ object Constants {
     @JvmField
     var CG_CROWDIN_URL = "https://crowdin.com/project/cherrygram"
     @JvmField
-    var CG_GITHUB_URL = "https://github.com/arsLan4k1390/Cherrygram"
+    var CG_GITHUB_URL = "https://github.com/playabikvai/iGram"
 
     @JvmField
     var TIKTOK_URL = "https://www.tiktok.com/@cherrygram_official"

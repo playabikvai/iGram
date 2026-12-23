@@ -164,8 +164,8 @@ public class AboutPreferencesEntry extends BaseCGPreferencesEntry {
         headerView = new AboutHeaderView(context, getResourceProvider(), new AboutHeaderView.Delegate() {
             @Override
             public void onUpdatesClick() {
-                if (LaunchActivity.instance == null) return;
-                LaunchActivity.instance.showUpdaterBottomSheet(AboutPreferencesEntry.this, false, null);
+                // iGram: updates live on GitHub Releases
+                Browser.openUrl(getContext(), Constants.UPDATE_APP_URL);
             }
 
             @Override
@@ -349,7 +349,6 @@ public class AboutPreferencesEntry extends BaseCGPreferencesEntry {
             communityGroupItem = communityItem;
         } else {
             chats.add(new AboutHeaderView.Link(channelRow, R.drawable.msg_channel_solar, getString(R.string.CGP_ToChannel), "@" + Constants.CG_CHANNEL_USERNAME));
-            chats.add(new AboutHeaderView.Link(betaChannelRow, R.drawable.msg_channel_solar, getString(R.string.CGP_ToBetaChannel), "@" + Constants.CG_BETA_APKS_CHANNEL_USERNAME));
             chats.add(new AboutHeaderView.Link(chatRow, R.drawable.msg_discuss_solar, getString(R.string.CGP_ToChat), "@" + Constants.CG_CHAT_USERNAME));
             chats.add(new AboutHeaderView.Link(offtopicChatRow, R.drawable.msg_discuss_solar, getString(R.string.CGP_ToOfftopicChat), "@" + Constants.CG_OFFTOPIC_CHAT_USERNAME));
             communityGroupItem = chatsItem;

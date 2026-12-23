@@ -284,7 +284,7 @@ public class CGSettingsSearch {
         result.withLink("https://" + fragment.getMessagesController().linkPrefix + path);
         final int n = result.path == null ? 0 : result.path.length;
         final String[] fullPath = new String[n + 1];
-        fullPath[0] = "Cherrygram";
+        fullPath[0] = "iGram";
         if (n > 0) {
             System.arraycopy(result.path, 0, fullPath, 1, n);
         }
