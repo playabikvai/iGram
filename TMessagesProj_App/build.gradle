@@ -65,10 +65,9 @@ android {
 
     signingConfigs {
         debug {
-            storeFile file('../Your_Key.jks')
-            storePassword 'Your_Password'
-            keyAlias 'Your_Alias'
-            keyPassword 'Your_Password'
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
         }
 
         release {
@@ -90,7 +89,7 @@ android {
         debug {
             debuggable true
             jniDebuggable true
-            signingConfig signingConfigs.release
+            signingConfig signingConfigs.debug
 //            applicationIdSuffix ".beta"
             minifyEnabled false
             shrinkResources false
