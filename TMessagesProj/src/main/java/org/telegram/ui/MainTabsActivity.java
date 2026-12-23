@@ -1904,6 +1904,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             }
             if (prev != -1 && prev != position && position >= 0 && position < tabs.length) {
                 tabsView.animateLens(tabs[prev], tabs[position]);
+                ply.igram.design.IGramHaptics.selection(tabsView);
             }
         }
         for (int a = 0; a < tabs.length; a++) {

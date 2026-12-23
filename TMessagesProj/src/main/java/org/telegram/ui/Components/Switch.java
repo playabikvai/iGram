@@ -123,6 +123,10 @@ public class Switch extends View implements Theme.Colorable {
         paint2.setStrokeWidth(AndroidUtilities.dp(2));
 
         setHapticFeedbackEnabled(!CherrygramChatsConfig.INSTANCE.getDisableVibration());
+        if (Build.VERSION.SDK_INT >= 28) {
+            // iGram: iOS knob shadow (hardware-accelerated shadow layers on shapes need API 28+)
+            paint3.setShadowLayer(AndroidUtilities.dpf2(2f), 0, AndroidUtilities.dpf2(1f), 0x29000000);
+        }
     }
 
     @Keep
@@ -632,8 +636,7 @@ public class Switch extends View implements Theme.Colorable {
     }
 
     private void vibrateChecked() {
-        try {
-            performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
-        } catch (Exception ignore) {}
+        // iGram: light iOS tick that respects the system touch-feedback setting
+        ply.igram.design.IGramHaptics.selection(this);
     }
 }

@@ -1572,7 +1572,8 @@ public class SharedConfig {
                 return SwipeGestureSettingsView.SWIPE_GESTURE_ARCHIVE;
             }
             return chatSwipeAction;
-        } else if (!MessagesController.getInstance(currentAccount).dialogFilters.isEmpty()) {
+        } else if (!MessagesController.getInstance(currentAccount).dialogFilters.isEmpty() && !ply.igram.design.IGramChatSwipe.isEnabled()) {
+            // iGram: by default rows swipe like iOS; "swipe between folders" stays one tap away in settings
             return SwipeGestureSettingsView.SWIPE_GESTURE_FOLDERS;
 
         }

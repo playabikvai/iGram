@@ -385,6 +385,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         private DialogsAdapter dialogsAdapter;
         private ItemTouchHelper itemTouchhelper;
         private SwipeController swipeController;
+        private ply.igram.design.IGramChatSwipe igramSwipe;
         private int selectedType;
         private PullForegroundDrawable pullForegroundDrawable;
         private RecyclerAnimationScrollHelper scrollHelper;
@@ -2486,6 +2487,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                             canSwipeBack = false;
                         }
                     }
+                    if (parentPage.igramSwipe != null && igramCanIosSwipe(parentPage, dialogCell)) {
+                        return 0; // iGram: iOS two-sided swipe handles this row
+                    }
                     swipeFolderBack = false;
                     swipingFolder = (canSwipeBack && !DialogObject.isFolderDialogId(dialogCell.getDialogId())) || (SharedConfig.archiveHidden && DialogObject.isFolderDialogId(dialogCell.getDialogId()));
                     if (folderId == 1 && !CherrygramChatsConfig.INSTANCE.getUnarchiveOnSwipe()) {
@@ -4529,6 +4533,25 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
             viewPage.itemTouchhelper = new ItemTouchHelper(viewPage.swipeController);
             viewPage.itemTouchhelper.attachToRecyclerView(viewPage.listView);
+            if (!onlySelect && initialDialogsType != DIALOGS_TYPE_FORWARD && ply.igram.design.IGramChatSwipe.isEnabled()) {
+                final ViewPage page = viewPage;
+                viewPage.igramSwipe = new ply.igram.design.IGramChatSwipe(viewPage.listView, new ply.igram.design.IGramChatSwipe.Host() {
+                    @Override
+                    public boolean canSwipe(DialogCell cell) {
+                        return igramCanIosSwipe(page, cell);
+                    }
+
+                    @Override
+                    public void fillActions(DialogCell cell, ply.igram.design.IGramChatSwipe.Actions out) {
+                        igramFillSwipeActions(cell, out);
+                    }
+
+                    @Override
+                    public void perform(long dialogId, int action) {
+                        igramPerformSwipeAction(dialogId, action);
+                    }
+                });
+            }
 
             viewPage.listView.setOnScrollListener(new RecyclerView.OnScrollListener() {
 
@@ -7436,6 +7459,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onPause() {
         super.onPause();
+        igramCloseSwipes(false);
         endListViews();
         if (storiesBulletin != null) {
             storiesBulletin.hide();
@@ -9493,6 +9517,118 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             }
         }
         return pinnedCount;
+    }
+
+    // ---- iGram: iOS two-sided chat list swipe -------------------------------------------------
+
+    private void igramCloseSwipes(boolean animated) {
+        if (viewPages == null) {
+            return;
+        }
+        for (ViewPage page : viewPages) {
+            if (page != null && page.igramSwipe != null) {
+                page.igramSwipe.close(animated);
+            }
+        }
+    }
+
+    private boolean igramIosSwipeMode() {
+        if (onlySelect || initialDialogsType == DIALOGS_TYPE_FORWARD) {
+            return false;
+        }
+        // Telegram's "swipe between folders" setting keeps its behaviour while the folder tabs are shown
+        return !(filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE && SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_FOLDERS);
+    }
+
+    private boolean igramCanIosSwipe(ViewPage page, DialogCell cell) {
+        if (cell == null || page == null || !igramIosSwipeMode() || !page.isDefaultDialogType()) {
+            return false;
+        }
+        if (actionBar == null || actionBar.isActionModeShowed() || communityId != 0 || slidingView != null || dialogsListFrozen) {
+            return false;
+        }
+        if (waitingForDialogsAnimationEnd(page) || parentLayout != null && parentLayout.isInPreviewMode() || rightSlidingDialogContainer != null && rightSlidingDialogContainer.hasFragment()) {
+            return false;
+        }
+        final long dialogId = cell.getDialogId();
+        if (dialogId == 0 || DialogObject.isFolderDialogId(dialogId) || getMessagesController().isPromoDialog(dialogId, false)) {
+            return false;
+        }
+        if (ChatObject.isCommunity(currentAccount, dialogId)) {
+            return false;
+        }
+        return getMessagesController().dialogs_dict.get(dialogId) != null;
+    }
+
+    private void igramFillSwipeActions(DialogCell cell, ply.igram.design.IGramChatSwipe.Actions out) {
+        out.clear();
+        final long dialogId = cell.getDialogId();
+        final TLRPC.Dialog dialog = getMessagesController().dialogs_dict.get(dialogId);
+        if (dialog == null) {
+            return;
+        }
+        // leading (Telegram-iOS order from the edge: Read/Unread, Pin). Not in the archive, where a
+        // rightward swipe is the back gesture.
+        if (folderId == 0) {
+            final boolean unread = dialog.unread_count > 0 || dialog.unread_mark;
+            out.addLeading(unread ? ply.igram.design.IGramChatSwipe.READ : ply.igram.design.IGramChatSwipe.UNREAD);
+            out.addLeading(isDialogPinned(dialog) ? ply.igram.design.IGramChatSwipe.UNPIN : ply.igram.design.IGramChatSwipe.PIN);
+        }
+        // trailing (from the edge: Archive, Delete, Mute)
+        if (folderId != 0) {
+            out.addTrailing(ply.igram.design.IGramChatSwipe.UNARCHIVE);
+        } else if (dialogId != getUserConfig().clientUserId && dialogId != 777000) {
+            out.addTrailing(ply.igram.design.IGramChatSwipe.ARCHIVE);
+        }
+        if (!getChatActivityHelper().isDeleteChatButtonUnavailable(dialogId)) {
+            out.addTrailing(ply.igram.design.IGramChatSwipe.DELETE);
+        }
+        out.addTrailing(getMessagesController().isDialogMuted(dialogId, 0) ? ply.igram.design.IGramChatSwipe.UNMUTE : ply.igram.design.IGramChatSwipe.MUTE);
+    }
+
+    private void igramPerformSwipeAction(long dialogId, int action) {
+        if (getParentActivity() == null || isFinishing() || actionBar == null || actionBar.isActionModeShowed()) {
+            return;
+        }
+        final TLRPC.Dialog dialog = getMessagesController().dialogs_dict.get(dialogId);
+        if (dialog == null) {
+            return;
+        }
+        final ArrayList<Long> dialogs = new ArrayList<>();
+        dialogs.add(dialogId);
+        switch (action) {
+            case ply.igram.design.IGramChatSwipe.READ:
+            case ply.igram.design.IGramChatSwipe.UNREAD:
+                canReadCount = dialog.unread_count > 0 || dialog.unread_mark ? 1 : 0;
+                performSelectedDialogsAction(dialogs, read, true, false);
+                break;
+            case ply.igram.design.IGramChatSwipe.PIN:
+            case ply.igram.design.IGramChatSwipe.UNPIN:
+                canPinCount = isDialogPinned(dialog) ? 0 : 1;
+                performSelectedDialogsAction(dialogs, pin, true, false);
+                break;
+            case ply.igram.design.IGramChatSwipe.MUTE:
+            case ply.igram.design.IGramChatSwipe.UNMUTE:
+                if (!getMessagesController().isDialogMuted(dialogId, 0)) {
+                    getNotificationsController().setDialogNotificationsSettings(dialogId, 0, NotificationsController.SETTING_MUTE_FOREVER);
+                    if (BulletinFactory.canShowBulletin(DialogsActivity.this)) {
+                        BulletinFactory.createMuteBulletin(DialogsActivity.this, NotificationsController.SETTING_MUTE_FOREVER).show();
+                    }
+                } else {
+                    canMuteCount = 0;
+                    canUnmuteCount = 1;
+                    performSelectedDialogsAction(dialogs, mute, true, false);
+                }
+                break;
+            case ply.igram.design.IGramChatSwipe.DELETE:
+                performSelectedDialogsAction(dialogs, delete, true, false);
+                break;
+            case ply.igram.design.IGramChatSwipe.ARCHIVE:
+            case ply.igram.design.IGramChatSwipe.UNARCHIVE:
+                canUnarchiveCount = folderId != 0 ? 1 : 0;
+                performSelectedDialogsAction(dialogs, archive, true, false);
+                break;
+        }
     }
 
     private boolean isDialogPinned(TLRPC.Dialog dialog) {

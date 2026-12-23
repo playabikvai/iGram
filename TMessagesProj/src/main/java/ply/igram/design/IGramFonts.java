@@ -13,7 +13,6 @@ import org.telegram.messenger.ApplicationLoader;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.util.Map;
 
 public final class IGramFonts {
 
@@ -59,8 +58,18 @@ public final class IGramFonts {
         return null;
     }
 
+    private static final java.util.HashMap<String, Typeface> cache = new java.util.HashMap<>();
+
+    /** Loads an Inter face once per process (shared by the default-font install and AndroidUtilities.getTypeface). */
     public static Typeface load(String assetPath) {
-        return Typeface.createFromAsset(ApplicationLoader.applicationContext.getAssets(), assetPath);
+        synchronized (cache) {
+            Typeface t = cache.get(assetPath);
+            if (t == null) {
+                t = Typeface.createFromAsset(ApplicationLoader.applicationContext.getAssets(), assetPath);
+                cache.put(assetPath, t);
+            }
+            return t;
+        }
     }
 
     /**
@@ -79,6 +88,9 @@ public final class IGramFonts {
             bold = load(BOLD);
         } catch (Throwable e) {
             return;
+        }
+        if (regular == null || bold == null || regular == Typeface.DEFAULT) {
+            return; // asset missing or unreadable: keep the system font everywhere
         }
         setStatic("DEFAULT", regular);
         setStatic("SANS_SERIF", regular);
@@ -102,16 +114,8 @@ public final class IGramFonts {
             setDefault.invoke(null, regular);
         } catch (Throwable ignore) {
         }
-        try {
-            final Field map = Typeface.class.getDeclaredField("sSystemFontMap");
-            map.setAccessible(true);
-            final Object value = map.get(null);
-            if (value instanceof Map) {
-                //noinspection unchecked
-                ((Map<String, Typeface>) value).put("sans-serif", regular);
-            }
-        } catch (Throwable ignore) {
-        }
+        // The system font map ("sans-serif" family lookups) is deliberately left alone: changing it would reach
+        // every explicit family request in the process. Text without a typeface already follows the default.
     }
 
     private static void setStatic(String name, Typeface typeface) {

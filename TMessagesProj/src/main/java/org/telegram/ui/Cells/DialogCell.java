@@ -3930,7 +3930,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         if (isSliding && !swipeCanceled) {
             boolean prevValue = drawRevealBackground;
             drawRevealBackground = Math.abs(translationX) >= getMeasuredWidth() * 0.45f;
-            if (prevValue != drawRevealBackground && archiveHidden == SharedConfig.archiveHidden && !CherrygramChatsConfig.INSTANCE.getDisableVibration()) {
+            if (prevValue != drawRevealBackground && archiveHidden == SharedConfig.archiveHidden && !CherrygramChatsConfig.INSTANCE.getDisableVibration() && !ply.igram.design.IGramChatSwipe.owns(this)) {
                 try {
                     performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
                 } catch (Exception ignore) {}
@@ -3989,7 +3989,15 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         }
 
         int backgroundColor = 0;
-        if (translationX != 0 || cornerProgress != 0.0f) {
+        if (ply.igram.design.IGramChatSwipe.owns(this)) {
+            // iGram: iOS swipe buttons under the row
+            if (translationX != 0) {
+                canvas.save();
+                canvas.translate(0, -translateY);
+                ply.igram.design.IGramChatSwipe.drawActions(this, canvas, translationX);
+                canvas.restore();
+            }
+        } else if (translationX != 0 || cornerProgress != 0.0f) {
             canvas.save();
             canvas.translate(0, -translateY);
             String swipeMessage;
@@ -5648,6 +5656,16 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         } else {
             reorderIconProgress = drawReorder ? 1.0f : 0.0f;
         }
+        invalidate();
+    }
+
+    /** iGram: drop the swipe corner state once the iOS swipe has closed the row. */
+    public void igramClearSwipe() {
+        cornerProgress = 0.0f;
+        isSliding = false;
+        drawRevealBackground = false;
+        currentRevealProgress = 0.0f;
+        currentRevealBounceProgress = 0.0f;
         invalidate();
     }
 

@@ -1203,6 +1203,24 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
                     }
                 }
             }
+            if (igramIosButtons && !verticalButtons && !buttonsInTwoRows && igramButtonsCount == 2) {
+                // iGram: side-by-side capsules only when each label fits its half, otherwise stack (like iOS)
+                final TextPaint igramPaint = new TextPaint();
+                igramPaint.setTextSize(dp(16));
+                igramPaint.setTypeface(AndroidUtilities.bold());
+                float igramMaxLabel = 0;
+                final CharSequence[] igramLabels = {positiveButtonText, negativeButtonText, negative2ButtonText, neutralButtonText};
+                for (CharSequence label : igramLabels) {
+                    if (label != null) {
+                        igramMaxLabel = Math.max(igramMaxLabel, igramPaint.measureText(label, 0, label.length()));
+                    }
+                }
+                final int igramDialogWidth = Math.min(AndroidUtilities.displaySize.x, dp(AndroidUtilities.isTablet() ? 446 : 400)) - dp(48);
+                final int igramHalf = (igramDialogWidth - dp(32) - dp(10)) / 2;
+                if (igramMaxLabel + dp(24) > igramHalf) {
+                    verticalButtons = true;
+                }
+            }
             if (verticalButtons) {
                 LinearLayout linearLayout = new LinearLayout(getContext());
                 linearLayout.setOrientation(LinearLayout.VERTICAL);
@@ -1384,7 +1402,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
                 textView.setBackground(igramButtonBackground(getThemedColor(dialogButtonColorKey)));
                 textView.setPadding(dp(12), 0, dp(12), 0);
                 if (verticalButtons) {
-                    buttonsLayout.addView(textView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, igramIosButtons ? 44 : 40, Gravity.FILL_HORIZONTAL));
+                    buttonsLayout.addView(textView, (igramIosButtons ? LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 44, Gravity.FILL_HORIZONTAL, 0, 4, 0, 4) : LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 40, Gravity.FILL_HORIZONTAL)));
                 } else {
                     buttonsLayout.addView(textView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 40, Gravity.TOP | Gravity.RIGHT));
                 }
@@ -1425,7 +1443,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
                 textView.setBackground(igramButtonBackground(getThemedColor(dialogButtonColorKey)));
                 textView.setPadding(dp(12), 0, dp(12), 0);
                 if (verticalButtons) {
-                    buttonsLayout.addView(textView, 0, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, igramIosButtons ? 44 : 40, Gravity.FILL_HORIZONTAL));
+                    buttonsLayout.addView(textView, 0, (igramIosButtons ? LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 44, Gravity.FILL_HORIZONTAL, 0, 4, 0, 4) : LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 40, Gravity.FILL_HORIZONTAL)));
                 } else {
                     buttonsLayout.addView(textView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 40, Gravity.TOP | Gravity.RIGHT));
                 }
@@ -1466,7 +1484,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
                 textView.setBackground(igramButtonBackground(getThemedColor(dialogButtonColorKey)));
                 textView.setPadding(dp(12), 0, dp(12), 0);
                 if (verticalButtons) {
-                    buttonsLayout.addView(textView, 1, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, igramIosButtons ? 44 : 40, Gravity.FILL_HORIZONTAL));
+                    buttonsLayout.addView(textView, 1, (igramIosButtons ? LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 44, Gravity.FILL_HORIZONTAL, 0, 4, 0, 4) : LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 40, Gravity.FILL_HORIZONTAL)));
                 } else {
                     buttonsLayout.addView(textView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 40, Gravity.TOP | Gravity.LEFT));
                 }
@@ -1507,7 +1525,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
                 textView.setBackground(igramButtonBackground(getThemedColor(dialogButtonColorKey)));
                 textView.setPadding(dp(12), 0, dp(12), 0);
                 if (verticalButtons) {
-                    buttonsLayout.addView(textView, 0, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, igramIosButtons ? 44 : 40, Gravity.FILL_HORIZONTAL));
+                    buttonsLayout.addView(textView, 0, (igramIosButtons ? LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 44, Gravity.FILL_HORIZONTAL, 0, 4, 0, 4) : LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 40, Gravity.FILL_HORIZONTAL)));
                 } else {
                     buttonsLayout.addView(textView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 40, Gravity.TOP | Gravity.RIGHT));
                 }
