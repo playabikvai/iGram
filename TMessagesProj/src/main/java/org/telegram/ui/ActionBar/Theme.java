@@ -1522,6 +1522,13 @@ public class Theme {
                     themeAccent.myMessagesGradientAccentColor1 = 0xff4272DF;
                     themeAccent.myMessagesGradientAccentColor2 = 0xff8146D7;
                     themeAccent.myMessagesGradientAccentColor3 = 0xff9F3EAA;
+                    if (name.equals("AMOLED") && themeAccent.id == 0) {
+                        // iGram: iOS dark outgoing bubbles (0x61BCF9 -> 0x0088FF)
+                        themeAccent.myMessagesAccentColor = 0xff0088ff;
+                        themeAccent.myMessagesGradientAccentColor1 = 0xff61bcf9;
+                        themeAccent.myMessagesGradientAccentColor2 = 0;
+                        themeAccent.myMessagesGradientAccentColor3 = 0;
+                    }
                     if (name.equals("Night") || name.equals("AMOLED")) {
                         themeAccent.patternIntensity = -0.57f;
                         themeAccent.backgroundOverrideColor = 0xff6c7fa6;
@@ -3977,6 +3984,24 @@ public class Theme {
                 ThemeInfo t = themesDict.get(theme);
                 if (t != null) {
                     currentNightTheme = t;
+                }
+            }
+
+            // iGram: the iOS dark palette (pure black, blue bubbles; the AMOLED theme) is the default dark theme
+            if (!themeConfig.getBoolean("igram_ios_dark_v1", false)) {
+                final ThemeInfo iosDark = themesDict.get("AMOLED");
+                if (iosDark != null) {
+                    SharedPreferences.Editor iosEditor = preferences.edit();
+                    if (currentNightTheme == null || "Dark Blue".equals(currentNightTheme.getKey()) || "Night".equals(currentNightTheme.getKey())) {
+                        currentNightTheme = iosDark;
+                        iosEditor.putString("nighttheme", iosDark.getKey());
+                    }
+                    if (applyingTheme != null && ("Dark Blue".equals(applyingTheme.getKey()) || "Night".equals(applyingTheme.getKey()))) {
+                        applyingTheme = iosDark;
+                        iosEditor.putString("theme", iosDark.getKey());
+                    }
+                    iosEditor.apply();
+                    themeConfig.edit().putBoolean("igram_ios_dark_v1", true).putString("lastDarkTheme", iosDark.getKey()).apply();
                 }
             }
 

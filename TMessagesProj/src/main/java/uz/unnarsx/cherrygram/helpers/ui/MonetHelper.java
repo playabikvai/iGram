@@ -176,7 +176,7 @@ public class MonetHelper {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && theme.isMonetAmoled()) {
                 return getColor("n1_900");
             } else if (theme.isAmoled()) {
-                return ColorUtils.blendARGB(Theme.getColor(Theme.key_actionBarDefaultSubmenuItemIcon), Theme.getColor(Theme.key_dialogBackground), 0.9f);
+                return 0xFF1C1C1D; // iGram: iOS dark grouped cell (itemBlocksBackgroundColor)
             }
         }
         return Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider);
