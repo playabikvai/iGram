@@ -3436,6 +3436,21 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         });
         fragmentSearchFieldWatcher.setDoNotCloseAfterFieldEmpty();
 
+        if (initialDialogsType == DIALOGS_TYPE_DEFAULT && !onlySelect && folderId == 0 && communityId == 0 && searchString == null) {
+            // iGram: iOS compose button in the header (instead of the floating one)
+            igramComposeItem = menu.addItem(IGRAM_COMPOSE_ITEM_ID, R.drawable.igram_compose_24);
+            igramComposeItem.setContentDescription(getString(R.string.NewMessageTitle));
+            igramComposeItem.setOnClickListener(v -> {
+                if (parentLayout != null && parentLayout.isInPreviewMode()) {
+                    return;
+                }
+                if (MessagesController.getInstance(currentAccount).isFrozen()) {
+                    AccountFrozenAlert.show(currentAccount);
+                    return;
+                }
+                openWriteContacts();
+            });
+        }
         if (initialDialogsType == DIALOGS_TYPE_DEFAULT) {
             optionsItem = menu.addItem(4, R.drawable.ic_ab_other);
             optionsItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
@@ -9044,11 +9059,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     }
 
+    private static final int IGRAM_COMPOSE_ITEM_ID = 0x1695;
+    private ActionBarMenuItem igramComposeItem;
+
     private void updateFloatingButtonVisibility(boolean animated) {
         final boolean isVisible = !(onlySelect && initialDialogsType != 10 || folderId != 0 || communityId != 0 || inPreviewMode || (searching && !onlySelect) || floatingButtonHidden);
 
         if (floatingButton3 != null) {
-            floatingButton3.setButtonVisible(isVisible, animated);
+            floatingButton3.setButtonVisible(isVisible && igramComposeItem == null, animated);
         }
 
         if (floatingButtonStories != null) {
@@ -9070,9 +9088,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         FoldersHelper.INSTANCE.updateFoldersOffset(this, onlySelect);
 
         if (floatingButtonStories != null) {
-            floatingButtonStories.setTranslationY(baseTranslationY - dp(52) - floatingButtonsOffset);
+            final int storiesShift = igramComposeItem != null ? 0 : dp(52);
+            floatingButtonStories.setTranslationY(baseTranslationY - storiesShift - floatingButtonsOffset);
             if (storyHint != null) {
-                storyHint.setTranslationY(baseTranslationY - dp(52) - floatingButtonsOffset);
+                storyHint.setTranslationY(baseTranslationY - storiesShift - floatingButtonsOffset);
             }
         }
     }
