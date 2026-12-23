@@ -72,8 +72,9 @@ public class LiteMode {
         FLAG_AUTOPLAY_VIDEOS |
         FLAG_AUTOPLAY_GIFS |
         FLAG_CHAT_THANOS |
-        FLAG_PARTICLES
-    ); // 204383
+        FLAG_PARTICLES |
+        FLAG_LIQUID_GLASS // iGram
+    );
     public static int PRESET_HIGH = (
         FLAGS_ANIMATED_STICKERS |
         FLAGS_ANIMATED_EMOJI |
@@ -86,8 +87,9 @@ public class LiteMode {
         FLAG_CALLS_ANIMATIONS |
         FLAG_AUTOPLAY_VIDEOS |
         FLAG_AUTOPLAY_GIFS |
-        FLAG_PARTICLES
-    ); // 262143
+        FLAG_PARTICLES |
+        FLAG_LIQUID_GLASS // iGram: iOS Liquid Glass on by default
+    );
     public static int PRESET_POWER_SAVER = 0;
 
     private static int BATTERY_LOW = 10;
@@ -248,6 +250,8 @@ public class LiteMode {
                     PRESET_LOW = (int) ((TLRPC.TL_jsonNumber) array.get(0)).value;
                     PRESET_MEDIUM = (int) ((TLRPC.TL_jsonNumber) array.get(1)).value;
                     PRESET_HIGH = (int) ((TLRPC.TL_jsonNumber) array.get(2)).value;
+                    PRESET_MEDIUM |= FLAG_LIQUID_GLASS; // iGram: keep glass on over server presets
+                    PRESET_HIGH |= FLAG_LIQUID_GLASS;
                 } catch (Exception e) {
                     FileLog.e(e);
                 }

@@ -6,7 +6,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: igram-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   debug:
@@ -76,3 +80,20 @@ jobs:
           name: iGram-debug
           path: TMessagesProj_App/build/outputs/apk/afat/debug/*.apk
           if-no-files-found: error
+
+      - name: Name APK
+        id: apk
+        run: |
+          f=$(ls TMessagesProj_App/build/outputs/apk/afat/debug/*.apk | head -1)
+          out="iGram-${{ github.run_number }}-${GITHUB_SHA::7}.apk"
+          cp "$f" "$out"
+          echo "file=$out" >> "$GITHUB_OUTPUT"
+
+      - name: Publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="igram-ios-${{ github.run_number }}"
+          msg=$(git log -1 --format=%s 2>/dev/null || echo "iGram build")
+          gh release create "$tag" "${{ steps.apk.outputs.file }}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "iGram iOS design build ${{ github.run_number }}" --notes "$msg"
+
