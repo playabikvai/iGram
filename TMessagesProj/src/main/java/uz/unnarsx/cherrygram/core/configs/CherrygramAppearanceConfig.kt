@@ -42,7 +42,7 @@ object CherrygramAppearanceConfig {
     const val ICON_REPLACE_NONE = 0
     const val ICON_REPLACE_SOLAR = 1
 
-    var iconReplacement by sharedPreferences.int("AP_Icon_Replacements1", ICON_REPLACE_SOLAR)
+    var iconReplacement by sharedPreferences.int("AP_Icon_Replacements1", ICON_REPLACE_NONE)
     fun getCurrentIconPack(): BaseIconReplace {
         return when (iconReplacement) {
             ICON_REPLACE_SOLAR -> SolarIconReplace()
@@ -116,5 +116,15 @@ object CherrygramAppearanceConfig {
     var showAccounts by sharedPreferences.boolean("AP_ShowAccounts", true)
     var marketPlaceDrawerButton by sharedPreferences.boolean("AP_MarketplaceDrawerButton", true)
     /** Drawer items finish */
+
+    /** iGram: Telegram's own icon set (drawn to match the iOS app) instead of Solar, once */
+    init {
+        if (!sharedPreferences.getBoolean("igram_ios_icons_v1", false)) {
+            sharedPreferences.edit()
+                .putBoolean("igram_ios_icons_v1", true)
+                .putInt("AP_Icon_Replacements1", ICON_REPLACE_NONE)
+                .apply()
+        }
+    }
 
 }
