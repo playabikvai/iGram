@@ -21,7 +21,6 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.MessagesController;
-import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLObject;
@@ -132,7 +131,6 @@ public final class IGramGhost {
         if (wasOffline != nowOffline) {
             pushStatus(account, nowOffline);
         }
-        AndroidUtilities.runOnUIThread(() -> NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.mainUserInfoChanged));
     }
 
     /** "Delayed online": seconds after the app comes to the foreground before "online" may be sent. */
