@@ -66,9 +66,21 @@ object MainTabsManager {
         return getEnabledTabs().map { it.type }.filter { it != TabType.NEWS || newsAllowed }
     }
 
-    private const val DEFAULT_ORDER = "SETTINGS,CHATS,PROFILE,!CONTACTS,!CALLS,SEARCH"
+    private const val DEFAULT_ORDER = "CONTACTS,CALLS,CHATS,SETTINGS,!PROFILE,SEARCH"
+
+    // iGram: one-time switch of existing installs to the iOS tab order
+    // (Contacts, Calls, Chats, Settings). Users can still reorder in settings afterwards.
+    private fun migrateToIosOrder() {
+        val prefs = org.telegram.messenger.ApplicationLoader.applicationContext
+            .getSharedPreferences("mainconfig", android.app.Activity.MODE_PRIVATE)
+        if (!prefs.getBoolean("igram_ios_tabs_v1", false)) {
+            prefs.edit().putBoolean("igram_ios_tabs_v1", true).apply()
+            CherrygramAppearanceConfig.mainTabsOrder = DEFAULT_ORDER
+        }
+    }
 
     private fun loadTabs(): MutableList<Tab> {
+        migrateToIosOrder()
         val allPossibleTypes = TabType.entries.toMutableList()
         val value = CherrygramAppearanceConfig.mainTabsOrder ?: DEFAULT_ORDER
 
