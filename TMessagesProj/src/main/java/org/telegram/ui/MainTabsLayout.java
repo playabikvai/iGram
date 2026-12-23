@@ -8,6 +8,9 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.RectF;
+import android.graphics.RenderNode;
+import android.os.Build;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -22,6 +25,8 @@ import androidx.dynamicanimation.animation.SpringForce;
 import android.util.Log;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.LiteMode;
+import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.AnimatedLinearLayout;
@@ -324,6 +329,52 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
 
 
 
+    /* iGram: Liquid Lens. While the selection moves (tap on a tab or a long-press drag) the selector is a glass
+     * bubble that stretches with its speed and magnifies the icons under it, like the iOS 26 tab bar.
+     * All objects are allocated once; the content is recorded into one reused RenderNode (API 29+). */
+    private RenderNode lensContentNode;
+    private final Path lensPath = new Path();
+    private final RectF lensRect = new RectF();
+    private final Paint lensRimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint lensShinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private float lensLastX = Float.NaN;
+    private float lensStretch;
+    private float lensAppear;
+    private boolean lensTapAnimating;
+
+    {
+        lensRimPaint.setStyle(Paint.Style.STROKE);
+        lensRimPaint.setStrokeWidth(AndroidUtilities.dpf2(1.2f));
+        lensShinePaint.setStyle(Paint.Style.FILL);
+    }
+
+    private boolean canDrawLens(Canvas canvas) {
+        return Build.VERSION.SDK_INT >= 29
+                && canvas.isHardwareAccelerated()
+                && SharedConfig.getDevicePerformanceClass() != SharedConfig.PERFORMANCE_CLASS_LOW
+                && LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS);
+    }
+
+    /** Moves the glass lens from one tab to another (a tap on a tab). */
+    public void animateLens(View from, View to) {
+        if (from == null || to == null || from == to || isInLongPress || getWidth() == 0) {
+            return;
+        }
+        if (!LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS) || SharedConfig.getDevicePerformanceClass() == SharedConfig.PERFORMANCE_CLASS_LOW) {
+            return;
+        }
+        AndroidUtilities.cancelRunOnUIThread(restoreDrawSelector);
+        if (!drawCustomSelector) {
+            animatedLongSelectedViewCenterX = getCenterX(from);
+            animatedLongSelectedViewOffsetX = 0;
+            lensAppear = 0f;
+            lensLastX = Float.NaN;
+        }
+        lensTapAnimating = true;
+        setSkipDrawSelector(true);
+        selectedTabPositionX.animateToFinalPosition(getCenterX(to));
+    }
+
     @Override
     protected void dispatchDraw(@NonNull Canvas canvas) {
         if (drawCustomSelector) {
@@ -331,10 +382,68 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
             final float sWidth = getInterpolatedWidthByX(x, this);
             final float sHeight = getHeight() - getPaddingTop() - getPaddingBottom();
 
+            if (canDrawLens(canvas)) {
+                // speed of the lens in px per frame drives the stretch, eased so it relaxes smoothly
+                final float dx = Float.isNaN(lensLastX) ? 0 : Math.abs(x - lensLastX);
+                lensLastX = x;
+                final float targetStretch = Math.min(1f, dx / AndroidUtilities.dpf2(18));
+                lensStretch = lerp(lensStretch, targetStretch, 0.35f);
+                lensAppear = Math.min(1f, lensAppear + 0.16f);
+                final float appear = CubicBezierInterpolator.EASE_OUT_BACK.getInterpolation(lensAppear);
+
+                final float grow = AndroidUtilities.dpf2(4) * appear;
+                final float w = sWidth * (1f + 0.28f * lensStretch) + grow * 2;
+                final float h = Math.min(getHeight(), sHeight * (1f - 0.08f * lensStretch) + grow * 2);
+                lensRect.set(x - w / 2f, (getHeight() - h) / 2f, x + w / 2f, (getHeight() + h) / 2f);
+                final float r = h / 2f;
+
+                if (lensContentNode == null) {
+                    lensContentNode = new RenderNode("iGramLiquidLens");
+                }
+                lensContentNode.setPosition(0, 0, getWidth(), getHeight());
+                final Canvas rc = lensContentNode.beginRecording();
+                super.dispatchDraw(rc);
+                lensContentNode.endRecording();
+
+                lensPath.rewind();
+                lensPath.addRoundRect(lensRect, r, r, Path.Direction.CW);
+
+                // content outside the lens as is
+                canvas.save();
+                canvas.clipOutPath(lensPath);
+                canvas.drawRenderNode(lensContentNode);
+                canvas.restore();
+
+                // glass body: tint, magnified content, rim light
+                canvas.drawRoundRect(lensRect, r, r, selectorPaint);
+                canvas.save();
+                canvas.clipPath(lensPath);
+                final float magnify = 1f + 0.16f * appear;
+                canvas.scale(magnify, magnify, x, getHeight() / 2f);
+                canvas.drawRenderNode(lensContentNode);
+                canvas.restore();
+
+                final int glassColor = Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider);
+                lensShinePaint.setColor(Theme.multAlpha(0xFFFFFFFF, 0.10f * appear));
+                canvas.drawRoundRect(lensRect.left + r * 0.35f, lensRect.top + AndroidUtilities.dpf2(1.5f),
+                        lensRect.right - r * 0.35f, lensRect.top + h * 0.42f, r, r, lensShinePaint);
+                lensRimPaint.setColor(Theme.multAlpha(Theme.blendOver(0xFFFFFFFF, Theme.multAlpha(glassColor, 0.25f)), 0.55f * appear));
+                canvas.drawRoundRect(lensRect, r, r, lensRimPaint);
+
+                if (lensStretch > 0.01f || lensAppear < 1f) {
+                    invalidate();
+                }
+                return;
+            }
+
             canvas.drawRoundRect(
                     x - sWidth / 2f, (getHeight() - sHeight) / 2f,
                     x + sWidth / 2f, (getHeight() + sHeight) / 2f,
                     sHeight / 2f, sHeight / 2f, selectorPaint);
+        } else {
+            lensLastX = Float.NaN;
+            lensStretch = 0;
+            lensAppear = 0;
         }
 
         super.dispatchDraw(canvas);
@@ -383,6 +492,12 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
         selectedTabPositionX.setSpring(new SpringForce(1f)
             .setStiffness(SpringForce.STIFFNESS_MEDIUM)
             .setDampingRatio(SpringForce.DAMPING_RATIO_LOW_BOUNCY));
+        selectedTabPositionX.addEndListener((animation, canceled, value, velocity) -> {
+            if (lensTapAnimating && !isInLongPress) {
+                lensTapAnimating = false;
+                AndroidUtilities.runOnUIThread(restoreDrawSelector, 90);
+            }
+        });
     }
 
     private float animatedLongSelectedViewCenterX;

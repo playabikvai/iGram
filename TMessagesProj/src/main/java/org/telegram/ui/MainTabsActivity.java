@@ -983,6 +983,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     @Override
     protected void onViewPagerTabAnimationUpdate(boolean manual) {
         final boolean isDragByGesture = !manual;
+        lensGestureDrag = isDragByGesture;
 
         if (tabsView != null) {
             final float position = viewPager.getPositionAnimated();
@@ -1892,10 +1893,25 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             selectedTab = position;
         }*/
 
+        // iGram: a tap moves a Liquid Lens from the old tab to the new one
+        if (animated && !lensGestureDrag && tabsView != null) {
+            int prev = -1;
+            for (int a = 0; a < tabs.length; a++) {
+                if (tabs[a] != null && tabs[a].isTabSelected()) {
+                    prev = a;
+                    break;
+                }
+            }
+            if (prev != -1 && prev != position && position >= 0 && position < tabs.length) {
+                tabsView.animateLens(tabs[prev], tabs[position]);
+            }
+        }
         for (int a = 0; a < tabs.length; a++) {
             tabs[a].setSelected(a == position, animated);
         }
     }
+
+    private boolean lensGestureDrag;
 
     public void setGestureSelectedOverride(float value, boolean allow) {
         for (int a = 0; a < tabs.length; a++) {
