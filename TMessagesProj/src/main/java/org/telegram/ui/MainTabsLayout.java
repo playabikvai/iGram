@@ -493,7 +493,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
             .setStiffness(SpringForce.STIFFNESS_MEDIUM)
             .setDampingRatio(SpringForce.DAMPING_RATIO_LOW_BOUNCY));
         selectedTabPositionX.addEndListener((animation, canceled, value, velocity) -> {
-            if (lensTapAnimating && !isInLongPress) {
+            if (lensTapAnimating && !MainTabsLayout.this.isInLongPress) {
                 lensTapAnimating = false;
                 AndroidUtilities.runOnUIThread(restoreDrawSelector, 90);
             }
