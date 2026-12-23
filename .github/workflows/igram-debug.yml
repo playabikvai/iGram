@@ -95,5 +95,5 @@ jobs:
         run: |
           tag="igram-ios-${{ github.run_number }}"
           msg=$(git log -1 --format=%s 2>/dev/null || echo "iGram build")
-          gh release create "$tag" "${{ steps.apk.outputs.file }}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "iGram iOS design build ${{ github.run_number }}" --notes "$msg"
+          gh release create "$tag" "${{ steps.apk.outputs.file }}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "iGram iOS design build ${{ github.run_number }}" --notes "$msg"
 
