@@ -4,6 +4,11 @@ on:
   push:
     branches: [igram-wip]
   workflow_dispatch:
+    inputs:
+      assemble:
+        description: 'Full assembleAfatDebug (packages resources, fonts, native) without publishing'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -73,4 +78,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Compile sources (no native, no publish)
+        if: ${{ !inputs.assemble }}
         run: bash gradlew :TMessagesProj:compileDebugJavaWithJavac --continue
+
+      - name: Full debug assemble (no publish)
+        if: ${{ inputs.assemble }}
+        run: |
+          bash gradlew :TMessagesProj_App:assembleAfatDebug
+          ls -la TMessagesProj_App/build/outputs/apk/afat/debug/
