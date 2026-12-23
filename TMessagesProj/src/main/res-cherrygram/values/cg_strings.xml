@@ -194,7 +194,7 @@
     <string name="CGP_ToOfftopicChat">Off-topic Chat</string>
     <string name="CGP_About_Project">Project</string>
     <string name="CGP_About_Website">Website</string>
-    <string name="CGP_About_Credits">Based on Telegram for Android. Thanks to the authors of the forks whose code is used in iGram.</string>
+    <string name="CGP_About_Credits">Based on Cherrygram and Telegram for Android. Thanks to the authors of the forks whose code is used in iGram. Inter font (SIL OFL 1.1), Phosphor icons (MIT).</string>
     <string name="CGP_Source">Source code</string>
     <string name="CGP_Crowdin">Help with translation</string>
 
