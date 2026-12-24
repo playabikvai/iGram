@@ -180,6 +180,9 @@ public final class IGramTrash {
                 if (message == null || message instanceof TLRPC.TL_messageService || message instanceof TLRPC.TL_messageEmpty) {
                     continue;
                 }
+                if (message.ttl_period > 0 || message.ttl > 0 || (message.media != null && message.media.ttl_seconds > 0)) {
+                    continue; // self-destructing / auto-delete messages are respected and never kept
+                }
                 final Row row = new Row();
                 row.dialogId = uid;
                 row.mid = mid;

@@ -248,7 +248,8 @@ public final class IGramGhost {
                     || request instanceof TLRPC.TL_channels_readMessageContents
                     || request instanceof TLRPC.TL_messages_readReactions
                     || request instanceof TLRPC.TL_messages_readMentions
-                    || request instanceof TLRPC.TL_messages_readEncryptedHistory) {
+                    || request instanceof TLRPC.TL_messages_readEncryptedHistory
+                    || request instanceof TLRPC.TL_messages_readSavedHistory) {
                 return true;
             }
             if (request instanceof TLRPC.TL_messages_getMessagesViews) {
@@ -267,14 +268,20 @@ public final class IGramGhost {
         if (dialogId == 0 || !hidesReads(account) || !get(account, READ_ON_REPLY) || DialogObject.isEncryptedDialog(dialogId)) {
             return;
         }
+        // read the newest server message id now: once sendMessage runs, top_message points at the new local (pending) message
+        final int maxId;
+        try {
+            final TLRPC.Dialog dialog = MessagesController.getInstance(account).dialogs_dict.get(dialogId);
+            maxId = dialog != null ? dialog.top_message : 0;
+        } catch (Throwable e) {
+            return;
+        }
+        if (maxId <= 0) {
+            return;
+        }
         AndroidUtilities.runOnUIThread(() -> {
             try {
                 final MessagesController mc = MessagesController.getInstance(account);
-                final TLRPC.Dialog dialog = mc.dialogs_dict.get(dialogId);
-                if (dialog == null || dialog.top_message <= 0) {
-                    return;
-                }
-                final int maxId = dialog.top_message;
                 final TLObject req;
                 if (DialogObject.isChatDialog(dialogId) && org.telegram.messenger.ChatObject.isChannel(mc.getChat(-dialogId))) {
                     final TLRPC.TL_channels_readHistory r = new TLRPC.TL_channels_readHistory();
